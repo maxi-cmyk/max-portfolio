@@ -61,7 +61,7 @@ test("each layout draws its own shape", () => {
   assert.match(cya, /<table>[\s\S]+99\.29%/);
   assert.match(
     text(renderCaseMap(find("timing-attack-lab").insights)),
-    /Early exit[\s\S]+Constant time[\s\S]+Results: WIP/,
+    /Early exit[\s\S]+Constant time/,
   );
   assert.match(
     text(renderCaseMap(find("itspeak").insights)),

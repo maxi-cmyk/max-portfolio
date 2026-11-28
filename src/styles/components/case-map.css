@@ -233,7 +233,7 @@
   margin-top: 22px;
 }
 .case-after-flow p {
-  max-width: 68ch;
+  max-width: 58ch;
   margin: 0 0 8px;
   font: var(--step-0) / 1.5 var(--font-text);
 }

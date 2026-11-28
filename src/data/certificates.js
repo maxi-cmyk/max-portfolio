@@ -26,3 +26,21 @@ export const certificates = [
       "Google AI Professional Certificate awarded to Max Leong on June 22, 2026",
   },
 ];
+
+export const extracurriculars = [
+  {
+    organization: "SMU Legal Innovation & Technology Society",
+    role: "Law Associate (EXCO)",
+    context: "SMU School of Law · Cross-disciplinary CCA",
+    summary:
+      "Contribute to a cross-disciplinary CCA exploring the intersection of legal practice and technology.",
+    highlights: [
+      "Authored a published policy paper examining agentic AI liability and indirect prompt injection under Singapore's Computer Misuse Act (CMA) and PDPA.",
+      "Analyzed zero-click AI vulnerabilities (EchoLeak, CurXecute, BodySnatcher) to propose statutory safe harbors under PDPA § 24 and CMA amendments criminalizing adversarial prompt injection.",
+    ],
+    link: {
+      label: "Read publications",
+      url: "https://lit556.wixstudio.com/smulit/publications",
+    },
+  },
+];

@@ -18,7 +18,7 @@ import { desktopIcons, renderIcon, renderMac } from "../src/data/icons.js";
 import { buildVCard } from "../src/data/vcard.js";
 import { figureFor } from "../src/data/figures.js";
 import { renderDatasheet } from "../src/data/datasheets.js";
-import { certificates } from "../src/data/certificates.js";
+import { certificates, extracurriculars } from "../src/data/certificates.js";
 import { renderCaseMap } from "../src/components/case-map.js";
 import { renderCyaOriginals } from "../src/figures/robustness.js";
 import { renderPanda } from "../src/data/panda.js";
@@ -325,6 +325,26 @@ function certificateCard(certificate) {
   </article>`;
 }
 
+function extracurricularCard(item) {
+  const highlights = item.highlights
+    .map((point) => `<li>${escape(point)}</li>`)
+    .join("");
+  const action = item.link
+    ? `<div class="certificate-actions"><a class="pk-btn" href="${escape(item.link.url)}" target="_blank" rel="noreferrer">${escape(item.link.label)} ↗</a></div>`
+    : "";
+  return `<article class="extracurricular-entry">
+    <p class="certificate-date">${escape(item.role)}</p>
+    <h4>${escape(item.organization)}</h4>
+    <p class="certificate-issuer">${escape(item.context)}</p>
+    <p class="certificate-summary">${escape(item.summary)}</p>
+    <ul class="extracurricular-highlights">${highlights}</ul>
+    ${action}
+  </article>`;
+}
+
+const extracurricularsBlock = () =>
+  `<section class="extracurriculars" aria-labelledby="extracurriculars-title"><h3 id="extracurriculars-title" class="extracurriculars-heading">Extracurriculars</h3>${extracurriculars.map(extracurricularCard).join("\n")}</section>`;
+
 const blocks = {
   "not-found": notFoundWindow[1]
     .replaceAll('href="/#', 'href="#')
@@ -352,8 +372,10 @@ const blocks = {
   skills: skillsBlock(),
   certificates:
     certificates.map(certificateCard).join("\n") +
+    "\n" +
+    extracurricularsBlock() +
     // Room on the board for the certificates still to come.
-    '<p class="certificate-next" aria-hidden="true">space for the next one</p>',
+    '\n<p class="certificate-next" aria-hidden="true">space for the next one</p>',
   // The pencil filters, once, at the top of the page.
   pencil: PENCIL_FILTERS,
 };

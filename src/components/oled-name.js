@@ -6,6 +6,7 @@
 // text stays in the page for readers and search.
 import { glyphs } from "./led-matrix.js";
 import { reduced } from "./reduced-motion.js";
+import { isMotionPaused } from "./motion.js";
 import { dft, epicycles, penPath, resample } from "../figures/fourier-math.js";
 
 const COLS_PER_CHAR = 6;
@@ -55,7 +56,9 @@ export function initOledName() {
   let started = 0;
   let raf = 0;
   let sweep = -10;
+  let lastIdleKey = null;
   let rested = performance.now(); // when the name last went still
+  const stopped = () => reduced() || isMotionPaused();
 
   function layout() {
     const width = Math.floor(title.clientWidth);
@@ -68,6 +71,7 @@ export function initOledName() {
     canvas.style.height = `${h}px`;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
+    lastIdleKey = null;
     draw(performance.now());
   }
 
@@ -166,27 +170,58 @@ export function initOledName() {
 
   function frame(now) {
     raf = 0;
+    if (stopped()) {
+      phase = "idle";
+      sweep = -10;
+      lastIdleKey = null;
+      draw(now);
+      return;
+    }
     const elapsed = now - started;
     if (phase === "trace" && elapsed >= TRACE_MS) phase = "resolve";
     if (phase === "resolve" && elapsed >= TRACE_MS + RESOLVE_MS) {
       phase = "idle";
       rested = now;
+      lastIdleKey = null;
     }
+    let shouldDraw = true;
     if (phase === "idle") {
-      // A slow scan across the lit name, then the circles draw it again.
-      sweep = ((now / 90) % (cols + 60)) - 8;
+      // Quantize the idle scan to whole columns so we only redraw when the
+      // visible highlight actually moves, instead of every 60fps tick.
+      const col = Math.floor((now / 90) % (cols + 60)) - 8;
+      const inRange = col >= -4 && col <= cols + 4;
+      const key = inRange ? col : "rest";
+      sweep = inRange ? col : -10;
       if (now - rested > REPLAY_MS) {
         phase = "trace";
         started = now;
+        lastIdleKey = null;
+      } else if (key === lastIdleKey) {
+        shouldDraw = false;
+      } else {
+        lastIdleKey = key;
       }
     }
-    draw(now);
+    if (shouldDraw) draw(now);
     const visible =
       document.documentElement.dataset.scene === "hub" && !document.hidden;
-    if (visible && !reduced()) raf = requestAnimationFrame(frame);
+    if (visible && !stopped()) raf = requestAnimationFrame(frame);
   }
   const kick = () => {
-    if (!raf && !reduced()) raf = requestAnimationFrame(frame);
+    if (stopped()) {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      phase = "idle";
+      sweep = -10;
+      lastIdleKey = null;
+      draw(performance.now());
+      return;
+    }
+    if (!raf && document.documentElement.dataset.scene === "hub" && !document.hidden) {
+      raf = requestAnimationFrame(frame);
+    }
   };
 
   title.classList.add("has-oled");
@@ -195,7 +230,12 @@ export function initOledName() {
   new ResizeObserver(layout).observe(title);
   window.addEventListener("portfolio:scene", () => {
     if (phase === "idle") rested = performance.now();
+    lastIdleKey = null;
     draw(performance.now());
+    kick();
+  });
+  window.addEventListener("portfolio:motion", () => {
+    if (!stopped() && phase === "idle") rested = performance.now();
     kick();
   });
   document.addEventListener("visibilitychange", kick);
@@ -204,13 +244,16 @@ export function initOledName() {
   return {
     // The intro: circles trace the name, then the dots light.
     play() {
-      if (reduced()) return;
+      if (stopped()) return;
       phase = "trace";
       started = performance.now();
+      lastIdleKey = null;
       kick();
     },
     finish() {
       phase = "idle";
+      sweep = -10;
+      lastIdleKey = null;
       rested = performance.now();
       draw(performance.now());
     },

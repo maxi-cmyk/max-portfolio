@@ -8,7 +8,7 @@ const projectsBySlug = {
     hook: "An ESP32 runs a custom FFT on live sound and lights an RGB LED by frequency band.",
     motivation:
       "I wanted a way to teach the Fourier transform using something people could hear and see. An RGB LED reacting to live sound gave me a way to connect the frequency coefficients on screen to something happening on the desk.",
-    role: WIP,
+    role: "Solo build",
     proof: "Live browser demo",
     live: { label: "Try it", url: "https://musicled-webpage.vercel.app" },
     media: [
@@ -278,7 +278,7 @@ const projectsBySlug = {
     hook: "One C++ game engine on two machines: an ESP32 handheld and a WebAssembly browser game.",
     motivation:
       "I built the browser version to try my hand at game development. The handheld was mostly for fun. I wanted to see the same game running on a tiny OLED with a real joystick.",
-    role: WIP,
+    role: "Solo build",
     proof: WIP,
     // A clip of the ESP32 handheld is still to come.
     media: [
@@ -338,7 +338,7 @@ const projectsBySlug = {
     slug: "sentinel",
     categories: ["signals-hardware", "systems-security"],
     hook: "Two ESP32 nodes: one senses motion and raises an alert, an ESP32-CAM streams and takes photos.",
-    role: WIP,
+    role: "Solo build",
     proof: WIP,
     name: "Sentinel",
     meta: "hardware",
@@ -405,7 +405,7 @@ const projectsBySlug = {
     hook: "Game of Life on a 32×8 LED matrix, run by an ESP32 and streamed to a React dashboard.",
     motivation:
       "I was curious how rules as simple as Conway’s could make a Turing-complete system on an unbounded grid. I wanted to see what it would take to run those same rules on an ESP32 with a 32×8 LED matrix.",
-    role: WIP,
+    role: "Solo build",
     proof: WIP,
     media: [
       {
@@ -489,7 +489,7 @@ const projectsBySlug = {
     hook: "A localhost lab: how an early-exit comparison leaks a secret, and how constant-time comparison stops it.",
     motivation:
       "My interest in security at the hardware–software boundary got me curious about what a program can reveal through timing. The lab taught me that a check can return the right answer and still leak information if it stops at the first mismatch. That’s why I use hmac.compare_digest() to compare fixed-length secrets.",
-    role: WIP,
+    role: "Solo build",
     proof: WIP,
     media: [
       {
@@ -503,7 +503,7 @@ const projectsBySlug = {
     meta: "Learning lab · localhost only",
     tags: ["Python", "Flask", "C", "hmac"],
     description:
-      "A sequential, localhost-only lab: a Flask login endpoint with a deliberately vulnerable early-exit comparison, an attacker that times candidate bytes, and a constant-time fix. Measured results are WIP.",
+      "A sequential, localhost-only lab: a Flask login endpoint with a deliberately vulnerable early-exit comparison, an attacker that times candidate bytes, and a constant-time fix using hmac.compare_digest().",
     insights: {
       layout: "compare",
       teaser:
@@ -538,7 +538,6 @@ const projectsBySlug = {
           title: "Notes",
           paragraphs: [
             "Localhost only: the attacker refuses other targets. The vulnerable mode adds 1 ms per matching byte by default, and a C server is ready for a Python-versus-C comparison.",
-            "Results: WIP. The timing samples and the vulnerable-versus-constant-time comparison have not been collected yet.",
           ],
         },
       },
@@ -548,6 +547,69 @@ const projectsBySlug = {
         label: "github",
         url: "https://github.com/maxi-cmyk/timing-attack-lab",
       },
+    ],
+  },
+  "network-sniffer": {
+    slug: "network-sniffer",
+    categories: ["systems-security"],
+    hook: "A real-time packet capture and telemetry dashboard streaming live network traffic from Scapy to Next.js over WebSockets.",
+    motivation:
+      "I wanted to see what actually moves across a network interface at the packet level without living inside raw terminal dumps. Streaming Scapy captures over WebSockets into a live dashboard made traffic patterns and protocol bursts immediately visible.",
+    role: "Solo build",
+    proof: WIP,
+    media: [
+      {
+        kind: "screenshot",
+        want: "Screenshot of the live packet telemetry dashboard.",
+        src: WIP,
+        alt: WIP,
+      },
+    ],
+    name: "network_sniffer",
+    meta: "Packet capture · telemetry",
+    tags: ["Python", "Scapy", "FastAPI", "WebSockets", "Next.js"],
+    description:
+      "Real-time packet capture and telemetry dashboard: a Scapy backend captures and parses live packets, a FastAPI service layer batches and relays them over WebSockets, and a Next.js frontend renders live network traffic.",
+    insights: {
+      layout: "signal-chain",
+      teaser:
+        "Follow a packet from Scapy capture through FastAPI batching and WebSockets to the live dashboard.",
+      summary:
+        "Scapy captures live packets, FastAPI batches and relays them over WebSockets, and a Next.js dashboard displays the traffic in real time.",
+      signalChain: {
+        title: "From wire to dashboard",
+        stages: [
+          {
+            label: "Capture",
+            detail:
+              "Scapy sniffs packets on the active interface and parses protocol fields",
+          },
+          {
+            label: "Relay",
+            detail:
+              "FastAPI buffers and structures packet records with minimal latency",
+          },
+          {
+            label: "Stream",
+            detail:
+              "WebSockets push live packet batches to connected browser clients",
+          },
+        ],
+        output: {
+          label: "Telemetry UI",
+          detail:
+            "Next.js renders live packet flow, protocol mix, and traffic spikes.",
+        },
+        after: {
+          title: "Notes",
+          paragraphs: [
+            "Keeping packet capture in Scapy and relay in FastAPI separates low-level parsing from the browser UI, letting Next.js consume structured JSON frames over a single WebSocket stream.",
+          ],
+        },
+      },
+    },
+    links: [
+      { label: "github", url: "https://github.com/maxi-cmyk/network_sniffer" },
     ],
   },
 };
@@ -615,6 +677,7 @@ export function resolveCategory(id) {
 export const allProjects = selectProjects(
   "music-leds",
   "timing-attack-lab",
+  "network-sniffer",
   "conway-game-of-life",
   "asteroids",
   "itspeak",
@@ -634,15 +697,6 @@ export const otherProjects = [
     categories: projectsBySlug.sentinel.categories,
     tags: projectsBySlug.sentinel.tags,
     links: projectsBySlug.sentinel.links,
-  },
-  {
-    id: "network-sniffer",
-    name: "network_sniffer",
-    categories: ["systems-security"],
-    tags: ["Scapy", "FastAPI", "WebSockets", "Next.js"],
-    links: [
-      { label: "github", url: "https://github.com/maxi-cmyk/network_sniffer" },
-    ],
   },
   {
     id: "lockingang",

@@ -166,13 +166,14 @@ html.is-scenes .work-tile::after {
   border: 1.7px solid var(--lead);
   border-radius: 4px;
   content: "";
-  filter: url(#pencil-rough);
   pointer-events: none;
+}
+html.is-scenes .work-tile::before {
+  filter: url(#pencil-rough);
 }
 html.is-scenes .work-tile::after {
   inset: 1px -1px -1px 1px;
   opacity: 0.45;
-  filter: url(#pencil-rough2);
 }
 html.is-scenes .work-tile:hover,
 html.is-scenes .work-tile:focus-visible {
@@ -208,7 +209,6 @@ html.is-scenes .tile-screen::before {
   border: 1.5px solid var(--lead);
   border-radius: 3px;
   content: "";
-  filter: url(#pencil-rough);
 }
 /* The strip of tape holding the card. */
 html.is-scenes .tile-screen::after {
@@ -246,7 +246,6 @@ html.is-scenes .tile-badge {
   border: 1.5px solid var(--warm);
   border-radius: 4px;
   color: var(--warm);
-  filter: url(#pencil-rough);
   rotate: -3deg;
 }
 html.is-scenes .tile-badge:first-child:not(:last-child) {

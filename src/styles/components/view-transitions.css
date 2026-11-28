@@ -1,7 +1,7 @@
 /* Screen changes (components/transitions.js). The browser keeps a picture of
-   the old screen up while the new one comes in, so nothing goes blank. What is
-   the same on both screens stays put; named parts travel:
-     vt-window  a page opens out of the control that opened it, and closes back
+   the old screen up while the new one comes in, so nothing goes blank.
+     vt-menubar the fixed top bar stays anchored while scenes move underneath
+     vt-window  a page lifts into place on open, and sinks away on close
      vt-slide   the project card slides by direction
      vt-paper   the Skills notebook page
      vt-tab     the current Skills tab
@@ -24,6 +24,18 @@ html {
   animation-timing-function: var(--vt-ease);
 }
 
+/* Keep the menubar rock-steady across every route change. */
+::view-transition-group(vt-menubar) {
+  animation-name: none;
+  z-index: 10;
+}
+::view-transition-old(vt-menubar) {
+  display: none;
+}
+::view-transition-new(vt-menubar) {
+  animation: none;
+}
+
 @keyframes vt-in {
   from {
     opacity: 0;
@@ -34,44 +46,46 @@ html {
     opacity: 0;
   }
 }
+@keyframes vt-window-open {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+@keyframes vt-window-close {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
 
 /* ---------- Open and close ---------- */
-/* The group grows from the clicked control's box to the page's box. The page's
-   picture fills the group from the top, cropped, so it never stretches. */
+/* Smooth, GPU-composited window lift/sink without extreme icon-to-window zoom. */
 ::view-transition-group(vt-window) {
-  overflow: clip;
+  animation-name: none;
+  z-index: 5;
 }
 ::view-transition-old(vt-window),
 ::view-transition-new(vt-window) {
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 0;
-}
-/* The control keeps its own size inside the growing box; only the page is
-   fitted to it. */
-html[data-vt="open"]::view-transition-old(vt-window),
-html[data-vt="close"]::view-transition-new(vt-window) {
-  width: auto;
   height: auto;
-  margin-inline: auto;
-}
-/* Opening: the control hands over quickly, so the page is solid as it grows. */
-html[data-vt="open"]::view-transition-old(vt-window) {
-  animation: vt-out calc(var(--vt-d) * 0.3) linear both;
 }
 html[data-vt="open"]::view-transition-new(vt-window) {
-  animation: vt-in calc(var(--vt-d) * 0.3) linear both;
+  animation: vt-window-open var(--vt-d) var(--vt-ease) both;
 }
-/* Closing: the page stays solid while it shrinks and only fades at the end. */
+html[data-vt="open"]::view-transition-old(root) {
+  animation: vt-out calc(var(--vt-d) * 0.6) linear both;
+}
+html[data-vt="open"]::view-transition-new(root) {
+  animation: vt-in calc(var(--vt-d) * 0.6) linear both;
+}
 html[data-vt="close"]::view-transition-old(vt-window) {
-  animation: vt-out calc(var(--vt-d) * 0.35) calc(var(--vt-d) * 0.65) linear
-    both;
+  animation: vt-window-close var(--vt-d) cubic-bezier(0.4, 0, 0.2, 1) both;
 }
-html[data-vt="close"]::view-transition-new(vt-window) {
-  animation: vt-in calc(var(--vt-d) * 0.35) calc(var(--vt-d) * 0.65) linear both;
+html[data-vt="close"]::view-transition-old(root) {
+  animation: vt-out calc(var(--vt-d) * 0.5) linear both;
 }
-html[data-vt="close"]::view-transition-group(vt-window) {
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+html[data-vt="close"]::view-transition-new(root) {
+  animation: vt-in calc(var(--vt-d) * 0.7) var(--vt-ease) both;
 }
 
 /* ---------- Sideways ---------- */

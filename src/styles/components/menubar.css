@@ -22,6 +22,9 @@ html.is-scenes .shell {
   letter-spacing: 0.04em;
   user-select: none;
 }
+html.is-scenes .menubar {
+  view-transition-name: vt-menubar;
+}
 .menubar-mark {
   display: block;
   width: 14px;
@@ -53,9 +56,9 @@ html[data-scene="credentials"] .menubar-scene::after {
 html[data-scene="contact"] .menubar-scene::after {
   content: "Contact";
 }
+.menubar-motion,
 .menubar-sound {
   position: relative;
-  margin-left: auto;
   display: grid;
   width: 18px;
   height: 18px;
@@ -66,14 +69,31 @@ html[data-scene="contact"] .menubar-scene::after {
   color: var(--muted);
   cursor: pointer;
 }
+.menubar-motion {
+  margin-left: auto;
+}
+.menubar-motion::after,
 .menubar-sound::after {
   position: absolute;
   inset: -13px -10px;
   content: "";
 }
+.menubar-motion svg,
 .menubar-sound svg {
   width: 14px;
   height: 14px;
+}
+.menubar-motion .icon-play {
+  display: none;
+}
+.menubar-motion[aria-pressed="true"] {
+  color: var(--navy);
+}
+.menubar-motion[aria-pressed="true"] .icon-pause {
+  display: none;
+}
+.menubar-motion[aria-pressed="true"] .icon-play {
+  display: block;
 }
 .menubar-sound .waves {
   opacity: 0;
@@ -84,6 +104,8 @@ html[data-scene="contact"] .menubar-scene::after {
 .menubar-sound[aria-pressed="true"] .waves {
   opacity: 1;
 }
+.menubar-motion:hover,
+.menubar-motion:focus-visible,
 .menubar-sound:hover,
 .menubar-sound:focus-visible {
   color: var(--ink);

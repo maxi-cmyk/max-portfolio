@@ -232,6 +232,11 @@ test("projects lists the selected hardware and maths builds", () => {
         urls: ["https://github.com/maxi-cmyk/timing-attack-lab"],
       },
       {
+        name: "network_sniffer",
+        meta: "Packet capture · telemetry",
+        urls: ["https://github.com/maxi-cmyk/network_sniffer"],
+      },
+      {
         name: "Conway's Game of Life",
         meta: "maths + hardware",
         urls: ["https://github.com/maxi-cmyk/conway_game_of_life"],
@@ -269,9 +274,9 @@ test("projects lists the selected hardware and maths builds", () => {
 });
 
 test("every project publishes a visitor-facing case study", () => {
-  assert.equal(allProjects.length, 7);
-  assert.equal(caseStudyProjects.length, 8);
-  assert.equal(new Set(caseStudyProjects.map(({ slug }) => slug)).size, 8);
+  assert.equal(allProjects.length, 8);
+  assert.equal(caseStudyProjects.length, 9);
+  assert.equal(new Set(caseStudyProjects.map(({ slug }) => slug)).size, 9);
 
   for (const project of caseStudyProjects) {
     assert.equal(
@@ -442,7 +447,7 @@ test("focus category commands return filtered project listings and navTarget", (
   const security = resolveCommand("ls focus/systems-security");
   assert.equal(security.kind, "projects");
   assert.equal(security.navTarget, "#work?categories=systems-security");
-  assert.equal(security.projects.length, 1);
+  assert.equal(security.projects.length, 2);
 
   const spoken = resolveCommand("applied ai");
   assert.equal(spoken.navTarget, "#work?categories=applied-ai");
@@ -490,12 +495,8 @@ test("missing facts are explicit WIP placeholders, never invented", () => {
   const timing = caseStudyProjects.find(
     ({ slug }) => slug === "timing-attack-lab",
   );
-  assert.equal(isWip(timing.role), true);
+  assert.equal(timing.role, "Solo build");
   assert.equal(isWip(timing.proof), true);
-  assert.match(
-    timing.insights.compare.after.paragraphs.at(-1),
-    /^Results: WIP/,
-  );
   for (const project of allProjects) {
     assert.equal(typeof project.role, "string", project.name);
     assert.equal(typeof project.proof, "string", project.name);

@@ -58,11 +58,11 @@ function handleMascotClick() {
 pandaMascot.addEventListener("click", handleMascotClick);
 initFocusTooling();
 initScenes();
-initMenubar();
 initLocalTime();
 initFigures();
 initBackgroundArt();
 const motion = initMotion();
+initMenubar(motion);
 // The desk's motion (the OLED's attract mode) loads after first paint.
 (window.requestIdleCallback ?? ((fn) => setTimeout(fn, 600)))(() =>
   import("./components/desk.js").then((module) => module.initDesk(motion)),

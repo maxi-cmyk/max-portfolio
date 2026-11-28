@@ -40,7 +40,26 @@ function initSound() {
   window.addEventListener("portfolio:led-sound", () => sound?.play("led"));
 }
 
-export function initMenubar() {
+function initMotionButton(motion) {
+  const button = document.querySelector(".menubar-motion");
+  if (!button || !motion) return;
+  const sync = () => {
+    const paused = motion.isPaused();
+    button.setAttribute("aria-pressed", String(paused));
+    button.setAttribute(
+      "aria-label",
+      paused ? "Resume animations" : "Pause animations",
+    );
+  };
+  sync();
+  button.addEventListener("click", () => {
+    motion.setPaused(!motion.isUserPaused());
+  });
+  window.addEventListener("portfolio:motion", sync);
+}
+
+export function initMenubar(motion) {
+  initMotionButton(motion);
   initSound();
   const clock = document.querySelector(".menubar-clock");
   if (!clock) return;

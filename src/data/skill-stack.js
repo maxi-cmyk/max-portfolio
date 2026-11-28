@@ -181,6 +181,7 @@ export const USES = {
     MJPEG: "streams camera frames over HTTP",
   },
   "network-sniffer": {
+    Python: "captures, parses, and relays live network packets",
     Scapy: "captures and parses packets",
     FastAPI: "serves the live packet stream",
     WebSockets: "pushes batches of packets to the dashboard",

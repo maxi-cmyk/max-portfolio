@@ -1,6 +1,11 @@
 /* Keep animation instances alive while paused, preserving their current frame. */
 .motion-region:not([data-motion-running="true"]),
-.motion-region:not([data-motion-running="true"]) * {
+.motion-region:not([data-motion-running="true"]) *,
+html[data-motion-paused="true"] .motion-region,
+html[data-motion-paused="true"] .motion-region *,
+html[data-motion-paused="true"] .desk-artwork *,
+html[data-motion-paused="true"] .desk-artwork *::before,
+html[data-motion-paused="true"] .desk-artwork *::after {
   animation-play-state: paused !important;
 }
 

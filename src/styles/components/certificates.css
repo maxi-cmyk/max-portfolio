@@ -252,6 +252,7 @@
 }
 
 .certificate-details {
+  min-width: 0;
   max-width: 500px;
 }
 
@@ -269,6 +270,57 @@
   color: var(--navy);
   font: 400 clamp(26px, 3.4vw, 34px) / 1.05 var(--font-chrome);
   letter-spacing: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.extracurriculars {
+  margin: clamp(28px, 4vw, 44px) 0 18px;
+  padding-top: clamp(22px, 3vw, 32px);
+  border-top: 1px solid var(--line);
+}
+
+.extracurriculars-heading {
+  margin: 0 0 16px;
+  color: var(--navy);
+  font: 400 var(--px-2) / 1.1 var(--font-chrome);
+  letter-spacing: 0;
+}
+
+.extracurricular-entry {
+  position: relative;
+  max-width: 68ch;
+  padding: 18px 20px;
+  background: var(--sheet);
+  border: 1.5px solid var(--lead);
+  border-radius: 4px;
+}
+
+.extracurricular-entry h4 {
+  margin: 0;
+  color: var(--navy);
+  font: 400 clamp(22px, 3vw, 28px) / 1.1 var(--font-chrome);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.extracurricular-entry .certificate-issuer {
+  margin: 6px 0 0;
+}
+
+.extracurricular-entry .certificate-summary {
+  margin-top: 12px;
+}
+
+.extracurricular-highlights {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  color: var(--ink);
+  font: var(--step-0) / 1.55 var(--font-text);
+}
+
+.extracurricular-highlights li + li {
+  margin-top: 8px;
 }
 
 .certificate-summary {

@@ -67,6 +67,25 @@ export const datasheets = {
       { k: "Scope", v: "localhost only", check: "localhost only" },
     ],
   },
+  "network-sniffer": {
+    rows: [
+      {
+        k: "Capture",
+        v: "Scapy sniffs packets and parses protocol fields",
+        check: "Scapy sniffs packets",
+      },
+      {
+        k: "Stream",
+        v: "FastAPI batches frames over WebSockets",
+        check: "WebSockets push live packet batches",
+      },
+      {
+        k: "Dashboard",
+        v: "Next.js live packet flow and protocol mix",
+        check: "Next.js renders live packet flow",
+      },
+    ],
+  },
   "conway-game-of-life": {
     rows: [
       {

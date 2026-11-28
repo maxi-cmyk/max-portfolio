@@ -93,7 +93,7 @@
 .error-titlebar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
   min-height: 28px;
   padding: 0 9px;
   border-bottom: var(--hair);
@@ -112,12 +112,19 @@
 }
 
 .error-close {
+  position: relative;
   display: grid;
   place-items: center;
   width: 17px;
   height: 17px;
   border: var(--hair);
   background: var(--panel);
+}
+
+.error-close::after {
+  position: absolute;
+  inset: -14px -10px -14px -14px;
+  content: "";
 }
 
 .error-close::before {

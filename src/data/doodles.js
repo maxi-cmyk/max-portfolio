@@ -21,6 +21,8 @@ export const DOODLES = {
   mail: '<rect x="4" y="9" width="32" height="22" rx="2"/><path d="M4 11l16 12 16-12"/>',
   card: '<rect x="4" y="9" width="32" height="22" rx="3"/><path d="M9 15h6v5H9zM20 15h10M20 20h7M9 26h22"/>',
   page: '<path d="M10 4h14l7 7v25H10zM24 4v7h7M15 18h11M15 23h11M15 28h7"/>',
+  network:
+    '<circle cx="9" cy="27" r="4"/><circle cx="20" cy="12" r="4"/><circle cx="31" cy="27" r="4"/><path d="M12 24l5-9M23 15l5 9M13 27h14"/>',
 };
 
 export const doodle = (name, className = "pk-doodle") =>
@@ -30,6 +32,7 @@ export const doodle = (name, className = "pk-doodle") =>
 export const PROJECT_DOODLE = {
   "music-leds": "wave",
   "timing-attack-lab": "lock",
+  "network-sniffer": "network",
   "conway-game-of-life": "grid",
   asteroids: "rocket",
   itspeak: "mic",

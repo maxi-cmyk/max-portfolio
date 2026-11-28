@@ -4,7 +4,7 @@
 import { WIP } from "./projects.js";
 
 export const contactNote = {
-  updated: "2026-11-23",
+  updated: "2026-11-29",
   // Each line: a short label, the main value (bold), and an optional detail
   // line under it.
   lines: [
@@ -15,10 +15,11 @@ export const contactNote = {
       detail: "A lab on how comparisons leak timing",
     },
     { label: "Into", main: "Low-level logic, hardware and cybersecurity" },
-    // What you are looking for, e.g. "Summer 2027 internships in security".
-    { label: "Open to", main: WIP },
-    // How soon you usually answer, e.g. "Within a day or two".
-    { label: "Replies", main: WIP },
+    {
+      label: "Open to",
+      main: "Hackathon teams, hardware/security side projects, and coffee chats",
+    },
+    { label: "Replies", main: "Usually within a day or two" },
   ],
   place: "Singapore",
   timeZone: "Asia/Singapore",

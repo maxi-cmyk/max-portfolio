@@ -62,10 +62,13 @@ test("share and search tags describe the site with absolute URLs", () => {
       new RegExp(`<meta\\s+${attr}="${name}"\\s+content="([^"]+)"`),
     )?.[1];
   const description = html.match(/name="description"\s+content="([^"]+)"/)?.[1];
-  assert.match(description, /low-level logic, hardware and cybersecurity/);
+  assert.match(
+    description,
+    /low-level logic, hardware, cybersecurity, and applied AI/,
+  );
   assert.match(
     meta("property", "og:description"),
-    /low-level logic, hardware and cybersecurity/,
+    /low-level logic, hardware, cybersecurity, and applied AI/,
   );
   for (const name of ["og:url", "og:image"]) {
     assert.match(

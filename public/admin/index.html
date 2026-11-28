@@ -33,7 +33,9 @@
           var(--desk);
       }
       .window {
+        box-sizing: border-box;
         width: min(100%, 420px);
+        max-width: 100%;
         border: 1.5px solid var(--ink);
         background: var(--paper);
         box-shadow: 3px 3px 0 var(--ink);
@@ -42,7 +44,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        height: 26px;
+        min-height: 26px;
+        padding: 4px 8px;
         border-bottom: 1.5px solid var(--ink);
         background: repeating-linear-gradient(0deg, var(--ink) 0 1px, var(--paper) 1px 3px);
       }
@@ -50,14 +53,18 @@
         padding: 0 10px;
         background: var(--paper);
         font-size: 13px;
+        text-align: center;
+        overflow-wrap: anywhere;
       }
       .body {
         padding: 22px 24px 24px;
+        overflow-wrap: anywhere;
       }
       h1 {
         margin: 0 0 4px;
         color: var(--navy);
         font-size: 20px;
+        overflow-wrap: anywhere;
       }
       .warn {
         margin: 0 0 18px;

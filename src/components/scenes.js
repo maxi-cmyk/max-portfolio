@@ -130,10 +130,19 @@ const stageCleanup = new Map();
 
 // The exhibit shows the open project's clips and figure, and moves into its
 // card: after the summary on a phone, beside it on a laptop (exhibit.css).
-function updateStage(slug) {
+// When `deferFigure` is true (inside a View Transition callback), heavy WebGL
+// or panel mounting waits until the transition settles so the snapshot is fast.
+let pendingFigureSlug = null;
+
+function updateStage(slug, { deferFigure = false } = {}) {
   const stage = $("#work .exhibit");
   if (!stage) return;
-  updateFigure(stage, slug);
+  if (deferFigure) {
+    pendingFigureSlug = slug;
+  } else {
+    pendingFigureSlug = null;
+    updateFigure(stage, slug);
+  }
   const figure = figureFor(slug);
   fillExhibit(
     stage,
@@ -142,6 +151,14 @@ function updateStage(slug) {
   );
   const slot = $("#work-projects > :not([hidden]) [data-exhibit-slot]");
   if (slot && stage.parentElement !== slot) slot.append(stage);
+}
+
+function flushDeferredStage() {
+  if (pendingFigureSlug === null) return;
+  const slug = pendingFigureSlug;
+  pendingFigureSlug = null;
+  const stage = $("#work .exhibit");
+  if (stage) updateFigure(stage, slug);
 }
 
 // Swaps the figure slide to the project's figure: a 3D figure drawn by the
@@ -369,7 +386,7 @@ function promoteHeadings(heading, region) {
   }
 }
 
-function render(state, { initial = false } = {}) {
+function render(state, { initial = false, deferStage = false } = {}) {
   const key = state.missing ? "missing" : `${state.scene}|${state.slug ?? state.category ?? ""}`;
   const changed = rendered !== key;
   const returningFromCase =
@@ -407,7 +424,7 @@ function render(state, { initial = false } = {}) {
   renderWindowPath(
     state.scene === "work" ? { ...state, slug: workInfo.current } : state,
   );
-  if (state.scene === "work") updateStage(workInfo.current);
+  if (state.scene === "work") updateStage(workInfo.current, { deferFigure: deferStage });
 
   if (state.terminal) drawer.open();
   else if (drawer.isOpen() && changed) drawer.close();
@@ -469,24 +486,16 @@ function openerOf(state, parent) {
 
 function transitionPairs(kind, from, to) {
   const inside = from.scene === to.scene;
-  const clicked =
-    lastTrigger?.el?.isConnected &&
-    performance.now() - lastTrigger.at < 800 &&
-    lastTrigger.el.getClientRects().length
-      ? lastTrigger.el
-      : null;
   if (kind === "open") {
-    // A desktop icon's picture travels, not its label (or the note beside it).
-    const source = clicked?.querySelector(".px-icon") ?? clicked;
     return {
-      old: () => [[source ?? openerOf(to, from), "vt-window"]],
+      old: () => [],
       new: () => [[pageBox(to, inside), "vt-window"]],
     };
   }
   if (kind === "close") {
     return {
       old: () => [[pageBox(from, inside), "vt-window"]],
-      new: () => [[openerOf(from, to), "vt-window"]],
+      new: () => [],
     };
   }
   // Sideways: project to project, the card slides.
@@ -531,10 +540,11 @@ function handleRoute({ initial = false, force = false } = {}) {
   const seq = machine.go(target, { animate: kind !== "none" });
   if (!(initial || force || seq !== null)) return;
 
-  const apply = () => render(machine.state, { initial });
+  const apply = (deferStage = false) =>
+    render(machine.state, { initial, deferStage });
   if (kind === "none" || seq === null) {
     transitions.cancel();
-    apply();
+    apply(false);
     machine.settle(machine.state.seq);
     settled();
     return;
@@ -547,7 +557,7 @@ function handleRoute({ initial = false, force = false } = {}) {
     (before.scene === "case" && target.scene === "work");
   transitions
     .run(kind, {
-      apply,
+      apply: () => apply(true),
       compact: inside || betweenProjectAndCase,
       pairs: transitionPairs(kind, before, target),
       scene: kind.startsWith("slide") || inside ? sceneEl : el(target.scene),
@@ -555,6 +565,7 @@ function handleRoute({ initial = false, force = false } = {}) {
       from: kind === "close" ? el(before.scene) : null,
     })
     .then(() => {
+      flushDeferredStage();
       machine.settle(seq);
       settled();
     });
