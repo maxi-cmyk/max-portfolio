@@ -23,7 +23,6 @@ import {
 import { pickTransition } from "../navigation/transitions.js";
 import { createTransitions } from "./transitions.js";
 import { reduced } from "./reduced-motion.js";
-import { initCertificates } from "./certificates.js";
 
 const baseTitle = "Max Leong — Portfolio";
 const instant = { behavior: "instant" };
@@ -399,7 +398,6 @@ function render(state, { initial = false } = {}) {
   }
   if (state.scene === "case") info = renderCase(state);
   if (state.scene === "skills") info = renderSkills(state.category);
-  if (state.scene === "credentials") initCertificates();
   const heading = info.heading ?? $(SCENE_ELEMENTS[state.scene].heading);
   promoteHeadings(
     heading,
@@ -424,7 +422,9 @@ function render(state, { initial = false } = {}) {
   if (state.missing) {
     if (changed) $("#error-title").focus({ preventScroll: true });
   } else if (changed && !initial && !usingPopup) {
-    const opener = returningFromCase && document.getElementById(`case-study-work-${state.slug}`);
+    const opener = returningFromCase
+      ? document.getElementById(`case-study-work-${state.slug}`)
+      : null;
     if (opener?.getClientRects().length) {
       opener.focus();
     } else {

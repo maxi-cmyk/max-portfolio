@@ -53,7 +53,6 @@ const facts = (p) => {
   const rows = `${fact("Role", p.role)}${fact("Proof", p.proof)}`;
   return rows ? `<dl class="project-facts">${rows}</dl>` : "";
 };
-const mediaLabel = { photo: "Photo", screenshot: "Screenshot", video: "Clip" };
 // A media slot shows the real image or clip once `src` is set; until then there
 // is no frame at all.
 function media(p) {
@@ -307,6 +306,25 @@ const notFoundWindow = readFileSync(
 ).match(/<!-- error-window:start -->\n([\s\S]*?)\n *<!-- error-window:end -->/);
 if (!notFoundWindow) throw new Error("Missing 404 window markers");
 
+function certificateCard(certificate) {
+  const pdf = escape(certificate.pdfUrl);
+  const filename = escape(certificate.pdfUrl.split("/").pop());
+  const title = escape(certificate.title);
+  return `<article class="certificate-entry">
+    <a class="certificate-preview" href="${pdf}" target="_blank" rel="noreferrer" aria-label="Open ${title} in a new tab"><img src="${escape(certificate.previewUrl)}" alt="${escape(certificate.previewAlt)}" width="${certificate.previewWidth}" height="${certificate.previewHeight}" loading="lazy" decoding="async"></a>
+    <div class="certificate-details">
+      <p class="certificate-date">${escape(certificate.issued)}</p>
+      <h3>${title}</h3>
+      <p class="certificate-issuer">${escape(certificate.issuer)}</p>
+      <p class="certificate-summary">${escape(certificate.summary)}</p>
+      <div class="certificate-actions">
+        <a class="pk-btn" href="${pdf}" target="_blank" rel="noreferrer">Open certificate ↗</a>
+        <a href="${pdf}" download="${filename}">Download PDF ↓</a>
+      </div>
+    </div>
+  </article>`;
+}
+
 const blocks = {
   "not-found": notFoundWindow[1]
     .replaceAll('href="/#', 'href="#')
@@ -333,12 +351,7 @@ const blocks = {
   </section>`,
   skills: skillsBlock(),
   certificates:
-    certificates
-      .map(
-        (c) =>
-          `<article class="certificate-entry"><noscript><a class="certificate-preview" href="${escape(c.pdfUrl)}"><img src="${escape(c.previewUrl)}" alt="${escape(c.previewAlt)}" width="${c.previewWidth}" height="${c.previewHeight}" loading="lazy" decoding="async"></a></noscript><div class="certificate-details"><p class="certificate-date">${escape(c.issued)}</p><h3>${escape(c.title)}</h3><p class="certificate-issuer">${escape(c.issuer)}</p><p>${escape(c.summary)}</p><a class="pk-btn" href="${escape(c.pdfUrl)}">Open certificate PDF ↗</a></div></article>`,
-      )
-      .join("") +
+    certificates.map(certificateCard).join("\n") +
     // Room on the board for the certificates still to come.
     '<p class="certificate-next" aria-hidden="true">space for the next one</p>',
   // The pencil filters, once, at the top of the page.

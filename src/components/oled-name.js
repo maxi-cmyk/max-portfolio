@@ -13,6 +13,7 @@ const ROWS = 7;
 const TRACE_MS = 1100;
 const RESOLVE_MS = 350;
 const CIRCLES = 90;
+const TRAIL_STEPS = 160;
 const REPLAY_MS = 14000; // rest between drawings
 
 export function initOledName() {
@@ -32,6 +33,21 @@ export function initOledName() {
     );
   });
   const coeffs = dft(resample(penPath(text).points, 96));
+  // Each sample stores the endpoint after each circle, in drawing order.
+  const trailSamples = [];
+
+  function extendTrail(lastStep) {
+    while (trailSamples.length <= lastStep) {
+      const spin = (trailSamples.length / TRAIL_STEPS) * 0.999;
+      const sample = new Float64Array(CIRCLES * 2);
+      const chain = epicycles(coeffs, spin, CIRCLES);
+      for (let i = 0; i < CIRCLES; i++) {
+        sample[i * 2] = chain[i + 1].x;
+        sample[i * 2 + 1] = chain[i + 1].y;
+      }
+      trailSamples.push(sample);
+    }
+  }
 
   let pitch = 8;
   let dpr = 1;
@@ -135,11 +151,13 @@ export function initOledName() {
       ctx.strokeStyle = `rgba(230,238,255,${0.9 * fade})`;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      const steps = Math.floor(t * 160);
+      const steps = Math.floor(t * TRAIL_STEPS);
+      extendTrail(steps);
+      const endpoint = (count - 1) * 2;
       for (let i = 0; i <= steps; i++) {
-        const tip = epicycles(coeffs, (i / 160) * 0.999, count).at(-1);
-        const x = 6 + pitch * (tip.x + 0.5);
-        const y = 11 + pitch * tip.y;
+        const sample = trailSamples[i];
+        const x = 6 + pitch * (sample[endpoint] + 0.5);
+        const y = 11 + pitch * sample[endpoint + 1];
         i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
       }
       ctx.stroke();

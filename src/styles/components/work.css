@@ -189,37 +189,6 @@ html:not(.is-enhanced) .case-strip {
   width: min(100% - 40px, 1040px);
   margin: 24px auto;
 }
-.modal-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: var(--panel);
-  box-shadow: 0 -32px 0 var(--panel);
-}
-.modal-title {
-  overflow-wrap: anywhere;
-}
-.results-table {
-  border-collapse: collapse;
-  width: 100%;
-  font-size: var(--step-0);
-  line-height: 1.5;
-}
-.results-table caption {
-  text-align: left;
-  margin-bottom: 12px;
-  font-weight: 600;
-}
-.results-table th,
-.results-table td {
-  padding: 10px;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-}
-.results-table td:nth-child(2) {
-  font-variant-numeric: tabular-nums;
-  font-family: var(--font-code);
-}
 @media (max-width: 650px) {
   .project-card-links {
     grid-template-columns: 1fr;
@@ -229,11 +198,6 @@ html:not(.is-enhanced) .case-strip {
   }
   .work {
     padding-bottom: 48px;
-  }
-  .results-table th,
-  .results-table td {
-    padding: 8px 4px;
-    font-size: var(--step--1);
   }
 }
 
