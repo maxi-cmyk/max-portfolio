@@ -1,8 +1,8 @@
 export const resumeCommand = {
   kind: "resume",
   output: `// MAX LEONG — RESUME & PROFILE
-Role: CS Student · Embedded & Systems Builder
-Domains: Cybersecurity · Hardware / ESP32 · AI Pipelines · Mathematics
+Role: SMU CS Student · Systems, Hardware & Applied AI
+Domains: Low-level Logic · Hardware / ESP32 · Cybersecurity · Applied AI
 
 PDF resume ready. Download the PDF:`,
   links: [

@@ -60,9 +60,24 @@ test("about returns a brief introduction", () => {
   const result = resolveCommand("about");
 
   assert.equal(result.kind, "about");
-  assert.match(result.output, /CS student/i);
-  assert.match(result.output, /low-level logic, hardware and cybersecurity/);
+  assert.match(result.output, /SMU CS student/i);
+  assert.match(
+    result.output,
+    /low-level logic, hardware, cybersecurity, and applied AI/,
+  );
   assert.equal(result.links, undefined);
+});
+
+test("ls focus lists focus paths and bare please / cls / reset resolve cleanly", () => {
+  const lsFocus = resolveCommand("ls focus");
+  assert.equal(lsFocus.kind, "help");
+  assert.match(lsFocus.output, /focus\/signals-hardware/);
+  assert.match(lsFocus.output, /focus\/systems-security/);
+  assert.match(lsFocus.output, /focus\/applied-ai/);
+
+  assert.equal(resolveCommand("please").kind, "sudo");
+  assert.equal(resolveCommand("cls").kind, "clear");
+  assert.equal(resolveCommand("reset").kind, "clear");
 });
 
 test("skills returns categorised capabilities and stack matrix", () => {

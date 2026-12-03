@@ -1,4 +1,4 @@
 export const aboutCommand = {
   kind: "about",
-  output: `Max Leong\nCS student interested in the intersection between low-level logic, hardware and cybersecurity.\nOccasionally explores AI-based projects.`,
+  output: `Max Leong\nSMU CS student building at the intersection of low-level logic, hardware, cybersecurity, and applied AI.`,
 };

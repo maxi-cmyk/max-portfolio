@@ -38,6 +38,16 @@ function initSound() {
     true,
   );
   window.addEventListener("portfolio:led-sound", () => sound?.play("led"));
+  window.addEventListener("portfolio:set-sound", (event) => {
+    const value = event.detail?.value ?? "toggle";
+    const enabled =
+      value === "on"
+        ? true
+        : value === "off"
+          ? false
+          : button.getAttribute("aria-pressed") !== "true";
+    apply(enabled);
+  });
 }
 
 function initMotionButton(motion) {
@@ -54,6 +64,16 @@ function initMotionButton(motion) {
   sync();
   button.addEventListener("click", () => {
     motion.setPaused(!motion.isUserPaused());
+  });
+  window.addEventListener("portfolio:set-motion", (event) => {
+    const value = event.detail?.value ?? "toggle";
+    const paused =
+      value === "off"
+        ? true
+        : value === "on"
+          ? false
+          : !motion.isUserPaused();
+    motion.setPaused(paused);
   });
   window.addEventListener("portfolio:motion", sync);
 }

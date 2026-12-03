@@ -40,7 +40,8 @@ export function initHeroTerminal() {
       );
     }
   };
-  const target = { output, container: about, resolve: heroCommand };
+  const resolve = (cmd) => heroCommand(cmd, { history: history.getEntries() });
+  const target = { output, container: about, resolve };
   const title = bar.querySelector(".titlebar-title");
   const titlePath = title.querySelector(".titlebar-path");
   const idlePath = titlePath.textContent;
@@ -121,7 +122,7 @@ export function initHeroTerminal() {
     echo(command, { settle: true });
     output.hidden = false;
     appendCommand(command, target);
-    const result = heroCommand(command);
+    const result = resolve(command);
     // The panda reacts to what the console did (components/panda.js).
     window.dispatchEvent(
       new CustomEvent("portfolio:console", {
@@ -136,6 +137,17 @@ export function initHeroTerminal() {
       window.dispatchEvent(
         new CustomEvent("portfolio:led", { detail: { text: result.led } }),
       );
+    }
+    if (result.kind === "toggle") {
+      window.dispatchEvent(
+        new CustomEvent(`portfolio:set-${result.target}`, {
+          detail: { value: result.value },
+        }),
+      );
+    }
+    if (result.kind === "exit") {
+      exit();
+      return;
     }
     if (result.kind === "clear") {
       output.hidden = !about.classList.contains("is-terminal");

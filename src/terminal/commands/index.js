@@ -28,7 +28,8 @@ export function resolveCommand(rawCommand) {
   const command = rawCommand.trim().toLowerCase();
 
   if (command === "thebananachip") return pandaCommand;
-  if (command === "clear") return { kind: "clear", output: "" };
+  if (command === "clear" || command === "cls" || command === "reset")
+    return { kind: "clear", output: "" };
 
   // sudo / rm -rf easter eggs
   if (
@@ -36,10 +37,21 @@ export function resolveCommand(rawCommand) {
     command.startsWith("rm -rf") ||
     command === "su" ||
     command === "rm" ||
+    command === "please" ||
+    command.startsWith("please ") ||
     command === "shutdown" ||
     command === "reboot"
   ) {
     return sudoCommand;
+  }
+
+  if (command === "ls focus" || command === "ls focus/") {
+    return {
+      kind: "help",
+      output: Object.values(focusCategories)
+        .map((category) => `${category.path.padEnd(26)} ${category.title}`)
+        .join("\n"),
+    };
   }
 
   if (

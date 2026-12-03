@@ -163,3 +163,49 @@ test("the console routes the hunt and help points to it", () => {
   assert.match(help, /hint \[n\]\s+A nudge/);
   assert.match(help, /submit flag\{\.\.\.\}\s+Check a flag/);
 });
+
+test("recon commands accept flags in any order and new network utilities work", async () => {
+  assert.equal(await run("uname -s"), "PandaOS");
+  assert.equal(await run("uname -r"), "1.3.37");
+  assert.equal(await run("uname -m"), "x86_64");
+  assert.equal(await run("uname -sr"), "PandaOS 1.3.37");
+  assert.match(await run("uname -a"), /PandaOS portfolio 1\.3\.37/);
+  assert.match(await run("uname -z"), /invalid option/);
+
+  assert.match(await run("nmap -sV max"), /1337\/tcp\s+open/);
+  assert.match(await run("nmap max -sV"), /1337\/tcp\s+open/);
+  assert.match(await run("nmap -p 1337 max"), /1337\/tcp\s+open/);
+
+  const ncFlagged = await run("nc -nv max 1337");
+  assert.equal(await sha256(flagIn(ncFlagged)), hashOf("recon"));
+  assert.match(await run("nc -v max 22"), /Connection refused/);
+
+  assert.match(await run("ping max"), /3 packets transmitted, 3 received/);
+  assert.match(await run("ping example.com"), /external hosts are blocked/);
+  assert.match(await run("ssh max"), /port 22: Connection refused/);
+  assert.match(await run("ssh visitor@max"), /port 22: Connection refused/);
+  assert.match(await run("ps aux"), /panda\.sys --listen 1337/);
+  assert.match(await run("netstat -tuln"), /127\.0\.0\.1:1337/);
+  assert.match(await run("ss -l"), /127\.0\.0\.1:1337/);
+
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (path) => {
+    const fileMap = {
+      "/robots.txt": "public/robots.txt",
+      "/.well-known/security.txt": "public/.well-known/security.txt",
+    };
+    if (!fileMap[path]) return { ok: false, status: 404, statusText: "Not Found" };
+    return { ok: true, status: 200, text: async () => read(fileMap[path]) };
+  };
+  try {
+    assert.match(await run("curl /robots.txt"), /Disallow: \/admin/);
+    assert.match(await run("cat robots.txt"), /Disallow: \/admin/);
+    const sec = await run("curl /.well-known/security.txt");
+    assert.equal(await sha256(flagIn(sec)), hashOf("disclosure"));
+    const catSec = await run("cat .well-known/security.txt");
+    assert.equal(await sha256(flagIn(catSec)), hashOf("disclosure"));
+    assert.match(await run("curl https://example.com"), /only local paths/);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});

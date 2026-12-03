@@ -273,11 +273,178 @@ async function login(guess, io) {
   }
 }
 
+function parseNmapHost(args) {
+  const valueFlags = new Set(["-p", "-oN", "-oX", "-oG", "-oA", "-iL", "-T"]);
+  for (let i = 0; i < args.length; i += 1) {
+    const token = args[i];
+    if (valueFlags.has(token)) {
+      i += 1;
+      continue;
+    }
+    if (token.startsWith("-")) continue;
+    return token;
+  }
+  return undefined;
+}
+
+function parseNetcatArgs(args) {
+  const positional = [];
+  for (const token of args) {
+    if (token.startsWith("-")) continue;
+    positional.push(token);
+  }
+  return [positional[0], positional[1]];
+}
+
+function formatUname(args) {
+  if (!args.length) return "PandaOS";
+  const fields = {
+    s: "PandaOS",
+    n: "portfolio",
+    r: "1.3.37",
+    v: "#1 SMP PREEMPT",
+    m: "x86_64",
+    o: "GNU/Bamboo",
+  };
+  const order = ["s", "n", "r", "v", "m", "o"];
+  const selected = new Set();
+  for (const token of args) {
+    if (!token.startsWith("-") || token === "-") {
+      return `uname: extra operand '${token}'`;
+    }
+    for (const ch of token.slice(1)) {
+      if (ch === "a") order.forEach((k) => selected.add(k));
+      else if (Object.hasOwn(fields, ch)) selected.add(ch);
+      else return `uname: invalid option -- '${ch}'`;
+    }
+  }
+  return order
+    .filter((k) => selected.has(k))
+    .map((k) => fields[k])
+    .join(" ");
+}
+
+async function ping(args, io) {
+  const host = args.find((t) => !t.startsWith("-"));
+  if (!host) {
+    io.line("usage: ping <host>   e.g. ping max");
+    return;
+  }
+  if (!HOSTS.test(host)) {
+    io.line(`ping: ${host}: external hosts are blocked here. Try ping max.`);
+    return;
+  }
+  io.line(`PING ${host} (127.0.0.1): 56 data bytes`);
+  for (let seq = 1; seq <= 3; seq += 1) {
+    await io.wait(220);
+    const ms = (0.31 + seq * 0.04).toFixed(2);
+    io.line(`64 bytes from 127.0.0.1: icmp_seq=${seq} ttl=64 time=${ms} ms`);
+  }
+  io.line(`--- ${host} ping statistics ---`);
+  io.line("3 packets transmitted, 3 received, 0% packet loss");
+}
+
+function ssh(args, io) {
+  const target = args.find((t) => !t.startsWith("-"));
+  if (!target) {
+    io.line("usage: ssh [user@]<host>");
+    return;
+  }
+  const host = target.includes("@") ? target.split("@").at(-1) : target;
+  if (!HOSTS.test(host)) {
+    io.line(`ssh: ${host}: not this site. Try ssh max.`);
+    return;
+  }
+  io.line(`ssh: connect to host ${host} port 22: Connection refused`);
+}
+
+function ps(io) {
+  for (const row of [
+    "USER       PID  %CPU  %MEM  COMMAND",
+    "root         1   0.0   0.1  /sbin/init",
+    "max        420   0.2   0.4  oled-marquee --fps=30",
+    "panda     1337   0.1   0.3  panda.sys --listen 1337",
+    "visitor   2048   0.0   0.2  -zsh",
+  ]) {
+    io.line(row);
+  }
+}
+
+function netstat(io) {
+  for (const row of [
+    "Proto  Local Address        State    Program",
+    "tcp    127.0.0.1:80         LISTEN   http-redirect",
+    "tcp    127.0.0.1:443        LISTEN   portfolio",
+    "tcp    127.0.0.1:1337       LISTEN   panda.sys",
+  ]) {
+    io.line(row);
+  }
+}
+
+function resolveLocalPath(rawUrl) {
+  if (!rawUrl) return null;
+  if (rawUrl.startsWith("/")) return rawUrl;
+  const match = rawUrl.match(/^https?:\/\/([^/]+)(\/.*)?$/i);
+  if (match) {
+    const [, host, path = "/"] = match;
+    return HOSTS.test(host.toLowerCase()) ? path : { external: host };
+  }
+  const bare = rawUrl.replace(/^\.\//, "");
+  if (
+    bare === "robots.txt" ||
+    bare === ".well-known/security.txt" ||
+    bare === "admin" ||
+    bare === "admin/"
+  ) {
+    return `/${bare}`;
+  }
+  if (HOSTS.test(bare.split("/")[0].toLowerCase())) {
+    const slash = bare.indexOf("/");
+    return slash === -1 ? "/" : bare.slice(slash);
+  }
+  return { external: rawUrl };
+}
+
+async function fetchLocalFile(path, io) {
+  if (typeof globalThis.fetch !== "function") {
+    io.line(`Open ${path} in the browser address bar to read it.`);
+    return;
+  }
+  try {
+    const res = await globalThis.fetch(path);
+    if (!res.ok) {
+      io.line(`HTTP ${res.status} ${res.statusText} (${path})`);
+      return;
+    }
+    const text = (await res.text()).trimEnd();
+    for (const row of text.split(/\r?\n/)) io.line(row);
+  } catch {
+    io.line(`Could not fetch ${path} here. Open ${path} in the address bar.`);
+  }
+}
+
+async function curl(args, io) {
+  const url = args.find((t) => !t.startsWith("-"));
+  if (!url) {
+    io.line("usage: curl <path>   e.g. curl /robots.txt");
+    return;
+  }
+  const resolved = resolveLocalPath(url);
+  if (!resolved || typeof resolved === "object") {
+    io.line(
+      `curl: only local paths on this site are reachable here (e.g. curl /robots.txt or curl /.well-known/security.txt).`,
+    );
+    return;
+  }
+  await fetchLocalFile(resolved, io);
+}
+
 // `command` is the whole line as typed.
 export async function runHunt(command, io) {
   const line = command.trim().replace(/\s+/g, " ");
   const [word, ...rest] = line.split(" ");
   const lower = word.toLowerCase();
+  const lowerLine = line.toLowerCase();
   if (lower === "flags") return listFlags(io);
   if (lower === "submit") return submit(rest.join(" "), io);
   if (lower === "hint" || lower === "hints") return hint(rest[0], io);
@@ -294,23 +461,36 @@ export async function runHunt(command, io) {
     return;
   }
   if (lower === "uname") {
-    io.line(
-      rest[0] === "-a"
-        ? "PandaOS portfolio 1.3.37 #1 SMP PREEMPT x86_64 GNU/Bamboo"
-        : "PandaOS",
-    );
+    io.line(formatUname(rest));
     return;
   }
-  if (lower === "nmap") return nmap(rest.at(-1), io);
-  if (lower === "nc" || lower === "telnet") return netcat(rest[0], rest[1], io);
+  if (lower === "nmap") return nmap(parseNmapHost(rest), io);
+  if (lower === "nc" || lower === "telnet") {
+    const [host, port] = parseNetcatArgs(rest);
+    return netcat(host, port, io);
+  }
   if (lower === "login") return login(rest.join(" "), io);
-  if (line === "cat /etc/passwd") {
+  if (lower === "ping") return ping(rest, io);
+  if (lower === "ssh") return ssh(rest, io);
+  if (lower === "ps") return ps(io);
+  if (lower === "netstat" || lower === "ss") return netstat(io);
+  if (lower === "curl" || lower === "wget") return curl(rest, io);
+  if (lowerLine === "cat /etc/passwd") {
     for (const row of PASSWD.split("\n")) io.line(row);
     return;
   }
-  if (line === "cat /etc/shadow") {
+  if (lowerLine === "cat /etc/shadow") {
     io.line("cat: /etc/shadow: Permission denied");
     return;
+  }
+  if (lowerLine === "cat robots.txt" || lowerLine === "cat /robots.txt") {
+    return fetchLocalFile("/robots.txt", io);
+  }
+  if (
+    lowerLine === "cat .well-known/security.txt" ||
+    lowerLine === "cat /.well-known/security.txt"
+  ) {
+    return fetchLocalFile("/.well-known/security.txt", io);
   }
   io.line(`${word}: command not found`);
 }
